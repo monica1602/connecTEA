@@ -238,7 +238,7 @@ function updateNav() {
 async function renderHome() {
   el("app").innerHTML = renderTemplate("tpl-home");
 
-  // Categorias
+  // Categorias — renderiza imediatamente sem API
   const catGrid = el("cat-grid");
   if (catGrid) {
     catGrid.innerHTML = State.categories.slice(0, 10).map(c => `
@@ -248,24 +248,27 @@ async function renderHome() {
       </div>`).join("");
   }
 
-  // Stats + Destaques em paralelo
-  const [statsR, featuredR] = await Promise.all([
-    get("/api/search?per_page=100"),
-    get("/api/search?per_page=8&tea_verified=1"),
-  ]);
-
-  if (statsR.ok) {
-    const verified = (statsR.data || []).filter(p => p.tea_verified).length;
-    const reviews  = (statsR.data || []).reduce((s, p) => s + (p.review_count || 0), 0);
-    el("stat-profiles").textContent = statsR.total   || 0;
-    el("stat-verified").textContent = verified        || 0;
-    el("stat-reviews").textContent  = reviews         || 0;
-  }
-
+  // Destaques — carrega primeiro (mais importante visualmente)
+  const featuredR = await get("/api/search?per_page=8&tea_verified=1");
   const grid = el("home-featured");
   if (grid) {
-    let items = featuredR.ok && featuredR.data?.length ? featuredR.data : (statsR.data || []).slice(0, 8);
-    grid.innerHTML = items.map(p => profileCardHTML(p, "scroll")).join("");
+    if (featuredR.ok && featuredR.data?.length) {
+      grid.innerHTML = featuredR.data.map(p => profileCardHTML(p, "scroll")).join("");
+    } else {
+      // fallback: busca sem filtro
+      const fallR = await get("/api/search?per_page=8");
+      if (fallR.ok && fallR.data?.length) {
+        grid.innerHTML = fallR.data.map(p => profileCardHTML(p, "scroll")).join("");
+      }
+    }
+  }
+
+  // Stats — rota dedicada, leve, sem carregar dados completos
+  const statsR = await get("/api/stats");
+  if (statsR.ok) {
+    el("stat-profiles").textContent = statsR.data.profiles    || 0;
+    el("stat-verified").textContent = statsR.data.tea_verified || 0;
+    el("stat-reviews").textContent  = statsR.data.reviews      || 0;
   }
 }
 
@@ -461,7 +464,7 @@ async function runSearch() {
   if (p.movement_max < 5) qs.set("movement_max", p.movement_max);
   if (p.tea_verified)     qs.set("tea_verified", "1");
   qs.set("page",     p.page || 1);
-  qs.set("per_page", 20);
+  qs.set("per_page", 12);
 
   const r = await get(`/api/search?${qs}`);
 

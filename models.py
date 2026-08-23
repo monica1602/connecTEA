@@ -250,6 +250,12 @@ class Profile(db.Model):
     updated_at      = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     last_info_update = db.Column(db.DateTime, default=datetime.utcnow)  # RN18
 
+    __table_args__ = (
+        db.Index("ix_profiles_active_type", "is_active", "profile_type"),
+        db.Index("ix_profiles_city",        "city"),
+        db.Index("ix_profiles_verified",    "tea_verified"),
+    )
+
     # Relacionamentos
     user             = db.relationship("User",            back_populates="profile", foreign_keys="Profile.user_id")
     specialties      = db.relationship("Specialty",       secondary=profile_specialties, backref="profiles")

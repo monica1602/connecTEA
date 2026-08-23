@@ -791,6 +791,16 @@ def update_user_profile():
 # DASHBOARD DO ADMIN
 # ═══════════════════════════════════════════════════════════════════════
 
+@app.route("/api/stats")
+def public_stats():
+    """Estatísticas públicas da plataforma (sem autenticação)."""
+    return ok({
+        "profiles":     Profile.query.filter_by(is_active=True).count(),
+        "tea_verified": Profile.query.filter_by(tea_verified=True, is_active=True).count(),
+        "reviews":      Review.query.filter_by(status="approved").count(),
+    })
+
+
 @app.route("/api/admin/stats")
 @login_required
 def admin_stats():
