@@ -35,10 +35,11 @@ app = Flask(
 )
 
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "connectea-dev-secret-2025")
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-    "DATABASE_URL",
-    f"sqlite:///{os.path.join(BASE_DIR, 'connectea.db')}"
-)
+# Render usa "postgres://" mas SQLAlchemy exige "postgresql://"
+_db_url = os.environ.get("DATABASE_URL", f"sqlite:///{os.path.join(BASE_DIR, 'connectea.db')}")
+if _db_url.startswith("postgres://"):
+    _db_url = _db_url.replace("postgres://", "postgresql://", 1)
+app.config["SQLALCHEMY_DATABASE_URI"] = _db_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["UPLOAD_FOLDER"] = os.path.join(BASE_DIR, "uploads")
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024   # 5 MB
