@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConnecTEA — Conexão e Inclusão</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header class="header" id="header">
+  <div class="header-inner">
+    <a href="#" class="logo" onclick="navigate('home')">
+      <span class="logo-icon">🧩</span>
+      <span class="logo-text">ConnecTEA</span>
+    </a>
+
+    <nav class="nav" id="main-nav">
+      <a class="nav-link" onclick="navigate('search')">Buscar</a>
+      <a class="nav-link" onclick="navigate('about')">Sobre</a>
+      <span id="nav-auth"></span>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn-notif" id="btn-notif" onclick="navigate('notifications')" style="display:none">
+        🔔 <span class="notif-badge" id="notif-badge" style="display:none">0</span>
+      </button>
+      <button class="btn btn-sm btn-outline" id="btn-login"  onclick="navigate('login')">Entrar</button>
+      <button class="btn btn-sm btn-primary" id="btn-signup" onclick="navigate('register')">Cadastrar</button>
+      <button class="btn btn-sm btn-ghost"   id="btn-logout" onclick="doLogout()" style="display:none">Sair</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main id="app"></main>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════ MODAL ═══════════════ -->
+<div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
+  <div class="modal-box" id="modal-box" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ TEMPLATES ═══════════════ -->
+
+<!-- HOME -->
+<template id="tpl-home">
+<div class="page-home">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">Encontre acolhimento.<br/>Conecte-se com segurança.</h1>
+      <p class="hero-subtitle">
+        O ConnecTEA conecta pessoas autistas e suas famílias a profissionais
+        e estabelecimentos verdadeiramente inclusivos e preparados para recebê-las.
+      </p>
+      <div class="hero-search">
+        <div class="search-bar-hero">
+          <input type="text" id="hero-search-input" placeholder="Buscar por profissional, clínica, salão…" autocomplete="off" />
+          <button class="btn btn-primary" onclick="doHeroSearch()">Buscar</button>
+        </div>
+      </div>
+      <div class="hero-chips">
+        <button class="chip" onclick="quickSearch('Psicologia')">🧠 Psicologia</button>
+        <button class="chip" onclick="quickSearch('Fonoaudiologia')">🎙️ Fonoaudiologia</button>
+        <button class="chip" onclick="quickSearch('Terapia Ocupacional')">🛠️ T. Ocupacional</button>
+        <button class="chip" onclick="quickSearch('Salão de Beleza')">✂️ Salão</button>
+        <button class="chip" onclick="quickSearch('Restaurante')">☕ Restaurante</button>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">🧩</div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats-bar">
+    <div class="stat"><span class="stat-num" id="stat-profiles">—</span><span class="stat-label">Locais cadastrados</span></div>
+    <div class="stat"><span class="stat-num" id="stat-verified">—</span><span class="stat-label">Com Selo TEA</span></div>
+    <div class="stat"><span class="stat-num" id="stat-reviews">—</span><span class="stat-label">Avaliações da comunidade</span></div>
+  </section>
+
+  <!-- Cards de destaque -->
+  <section class="section">
+    <div class="section-header">
+      <h2>Destaques da comunidade</h2>
+      <a class="link-all" onclick="navigate('search')">Ver todos →</a>
+    </div>
+    <div class="cards-grid" id="home-featured"></div>
+  </section>
+
+  <!-- Como funciona -->
+  <section class="section section-alt">
+    <h2 class="section-title-center">Como funciona</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">👤</div>
+        <h3>Crie seu perfil</h3>
+        <p>Informe suas necessidades sensoriais e de comunicação para buscas personalizadas.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">🔍</div>
+        <h3>Busque com filtros reais</h3>
+        <p>Encontre locais por nível de ruído, iluminação, movimento e outras características sensoriais.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">🌟</div>
+        <h3>Leia avaliações da comunidade</h3>
+        <p>Avaliações feitas por pessoas com TEA e familiares têm destaque especial.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">📅</div>
+        <h3>Agende com segurança</h3>
+        <p>Solicite agendamentos diretamente pela plataforma em locais preparados para você.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA cadastro de profissional -->
+  <section class="section cta-section">
+    <div class="cta-box">
+      <h2>Você é profissional ou possui um estabelecimento?</h2>
+      <p>Cadastre-se na plataforma, comprove sua capacitação em TEA e receba o <strong>Selo TEA ConnecTEA</strong>.</p>
+      <button class="btn btn-primary btn-lg" onclick="navigate('register')">Cadastrar meu espaço</button>
+    </div>
+  </section>
+</div>
+</template>
+
+<!-- BUSCA -->
+<template id="tpl-search">
+<div class="page-search">
+  <aside class="filters-panel" id="filters-panel">
+    <div class="filters-header">
+      <h2>Filtros</h2>
+      <button class="btn btn-xs btn-ghost" onclick="clearFilters()">Limpar</button>
+    </div>
+
+    <label class="filter-label">Tipo</label>
+    <div class="filter-type-btns">
+      <button class="filter-type-btn active" data-type="" onclick="setTypeFilter(this,'')">Todos</button>
+      <button class="filter-type-btn" data-type="professional" onclick="setTypeFilter(this,'professional')">Profissionais</button>
+      <button class="filter-type-btn" data-type="establishment" onclick="setTypeFilter(this,'establishment')">Estabelecimentos</button>
+    </div>
+
+    <label class="filter-label" for="f-city">Cidade</label>
+    <input type="text" id="f-city" class="filter-input" placeholder="Ex: São Paulo" />
+
+    <label class="filter-label" for="f-state">Estado</label>
+    <input type="text" id="f-state" class="filter-input" placeholder="Ex: SP" maxlength="2" />
+
+    <label class="filter-label" for="f-specialty">Especialidade</label>
+    <select id="f-specialty" class="filter-select">
+      <option value="">Todas</option>
+    </select>
+
+    <label class="filter-label">Nível de ruído máximo</label>
+    <div class="range-row">
+      <input type="range" id="f-noise" min="1" max="5" value="5" oninput="updateRangeLabel('f-noise','noise-val')" />
+      <span id="noise-val" class="range-val">Qualquer</span>
+    </div>
+
+    <label class="filter-label">Iluminação máxima</label>
+    <div class="range-row">
+      <input type="range" id="f-light" min="1" max="5" value="5" oninput="updateRangeLabel('f-light','light-val')" />
+      <span id="light-val" class="range-val">Qualquer</span>
+    </div>
+
+    <label class="filter-label">Movimentação máxima</label>
+    <div class="range-row">
+      <input type="range" id="f-movement" min="1" max="5" value="5" oninput="updateRangeLabel('f-movement','movement-val')" />
+      <span id="movement-val" class="range-val">Qualquer</span>
+    </div>
+
+    <label class="filter-check">
+      <input type="checkbox" id="f-verified" />
+      <span>Somente com Selo TEA ✓</span>
+    </label>
+
+    <button class="btn btn-primary btn-block mt-2" onclick="runSearch()">Aplicar filtros</button>
+  </aside>
+
+  <section class="search-main">
+    <div class="search-top">
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="Buscar por nome, serviço ou cidade…" />
+        <button class="btn btn-primary" onclick="runSearch()">🔍</button>
+      </div>
+      <button class="btn btn-ghost btn-sm filter-toggle-btn" onclick="toggleFilters()">☰ Filtros</button>
+    </div>
+
+    <div class="search-meta" id="search-meta"></div>
+    <div class="cards-grid" id="search-results"></div>
+    <div id="search-pagination" class="pagination"></div>
+  </section>
+</div>
+</template>
+
+<!-- DETALHES DO PERFIL -->
+<template id="tpl-profile">
+<div class="page-profile" id="profile-page">
+  <!-- preenchido via JS -->
+</div>
+</template>
+
+<!-- LOGIN -->
+<template id="tpl-login">
+<div class="page-auth">
+  <div class="auth-card">
+    <div class="auth-logo">🧩 ConnecTEA</div>
+    <h1>Entrar na plataforma</h1>
+    <form id="login-form" onsubmit="doLogin(event)">
+      <label>E-mail</label>
+      <input type="email" id="login-email" required placeholder="seu@email.com" autocomplete="email" />
+      <label>Senha</label>
+      <input type="password" id="login-password" required placeholder="••••••" autocomplete="current-password" />
+      <div class="form-error" id="login-error"></div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Entrar</button>
+    </form>
+    <p class="auth-alt">Não tem conta? <a onclick="navigate('register')">Cadastre-se</a></p>
+    <hr class="auth-divider" />
+    <p class="auth-demo-label">Acesso demo rápido:</p>
+    <div class="demo-btns">
+      <button class="btn btn-xs btn-outline" onclick="demoLogin('maria@email.com','senha123')">👩‍👦 Mãe (família)</button>
+      <button class="btn btn-xs btn-outline" onclick="demoLogin('joao@email.com','senha123')">🙋 Pessoa com TEA</button>
+      <button class="btn btn-xs btn-outline" onclick="demoLogin('ana@email.com','senha123')">🩺 Profissional</button>
+      <button class="btn btn-xs btn-outline" onclick="demoLogin('admin@connectea.com.br','admin123')">🛡️ Admin</button>
+    </div>
+  </div>
+</div>
+</template>
+
+<!-- CADASTRO -->
+<template id="tpl-register">
+<div class="page-auth">
+  <div class="auth-card">
+    <div class="auth-logo">🧩 ConnecTEA</div>
+    <h1>Criar conta</h1>
+    <form id="register-form" onsubmit="doRegister(event)">
+      <label>Nome completo</label>
+      <input type="text" id="reg-name" required placeholder="Seu nome" />
+
+      <label>E-mail</label>
+      <input type="email" id="reg-email" required placeholder="seu@email.com" autocomplete="email"/>
+
+      <label>Senha</label>
+      <input type="password" id="reg-password" required placeholder="Mínimo 6 caracteres" autocomplete="new-password"/>
+
+      <label>Eu sou…</label>
+      <div class="role-cards" id="role-cards">
+        <div class="role-card active" data-role="tea" onclick="selectRole(this)">
+          <span class="role-icon">🙋</span>
+          <span>Pessoa com TEA</span>
+        </div>
+        <div class="role-card" data-role="family" onclick="selectRole(this)">
+          <span class="role-icon">👨‍👩‍👧</span>
+          <span>Familiar/Responsável</span>
+        </div>
+        <div class="role-card" data-role="professional" onclick="selectRole(this)">
+          <span class="role-icon">🩺</span>
+          <span>Profissional</span>
+        </div>
+        <div class="role-card" data-role="establishment" onclick="selectRole(this)">
+          <span class="role-icon">🏠</span>
+          <span>Estabelecimento</span>
+        </div>
+        <div class="role-card" data-role="community" onclick="selectRole(this)">
+          <span class="role-icon">🌍</span>
+          <span>Comunidade</span>
+        </div>
+      </div>
+      <input type="hidden" id="reg-role" value="tea" />
+
+      <div class="form-row">
+        <div>
+          <label>Cidade</label>
+          <input type="text" id="reg-city" placeholder="Sua cidade" />
+        </div>
+        <div>
+          <label>Estado (UF)</label>
+          <input type="text" id="reg-state" placeholder="SP" maxlength="2" />
+        </div>
+      </div>
+
+      <div class="form-error" id="reg-error"></div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Criar conta</button>
+    </form>
+    <p class="auth-alt">Já tem conta? <a onclick="navigate('login')">Entrar</a></p>
+  </div>
+</div>
+</template>
+
+<!-- PERFIL SENSORIAL -->
+<template id="tpl-sensory">
+<div class="page-sensory">
+  <h1 class="page-title">Meu Perfil Sensorial</h1>
+  <p class="page-subtitle">
+    Informe suas sensibilidades para que o ConnecTEA encontre os locais mais compatíveis com você.
+  </p>
+
+  <form id="sensory-form" onsubmit="saveSensoryProfile(event)">
+    <div class="sensory-grid">
+      <div class="sensory-card">
+        <div class="sensory-card-icon">👂</div>
+        <h3>Sensibilidade Auditiva</h3>
+        <p>Ruídos altos, sons inesperados, ambientes barulhentos</p>
+        <div class="slider-row">
+          <span>Baixa</span>
+          <input type="range" min="1" max="5" id="s-auditory" class="sens-slider" value="3"
+            oninput="updateSensLabel(this,'s-auditory-val')" />
+          <span>Alta</span>
+        </div>
+        <div class="slider-val" id="s-auditory-val">3 — Moderada</div>
+      </div>
+
+      <div class="sensory-card">
+        <div class="sensory-card-icon">👁️</div>
+        <h3>Sensibilidade Visual</h3>
+        <p>Luzes fortes, fluorescentes, ambientes muito coloridos</p>
+        <div class="slider-row">
+          <span>Baixa</span>
+          <input type="range" min="1" max="5" id="s-visual" class="sens-slider" value="3"
+            oninput="updateSensLabel(this,'s-visual-val')" />
+          <span>Alta</span>
+        </div>
+        <div class="slider-val" id="s-visual-val">3 — Moderada</div>
+      </div>
+
+      <div class="sensory-card">
+        <div class="sensory-card-icon">🤲</div>
+        <h3>Sensibilidade Tátil</h3>
+        <p>Toque inesperado, texturas desconfortáveis</p>
+        <div class="slider-row">
+          <span>Baixa</span>
+          <input type="range" min="1" max="5" id="s-tactile" class="sens-slider" value="3"
+            oninput="updateSensLabel(this,'s-tactile-val')" />
+          <span>Alta</span>
+        </div>
+        <div class="slider-val" id="s-tactile-val">3 — Moderada</div>
+      </div>
+
+      <div class="sensory-card">
+        <div class="sensory-card-icon">👃</div>
+        <h3>Sensibilidade Olfativa</h3>
+        <p>Perfumes, odores fortes, produtos químicos</p>
+        <div class="slider-row">
+          <span>Baixa</span>
+          <input type="range" min="1" max="5" id="s-olfactory" class="sens-slider" value="3"
+            oninput="updateSensLabel(this,'s-olfactory-val')" />
+          <span>Alta</span>
+        </div>
+        <div class="slider-val" id="s-olfactory-val">3 — Moderada</div>
+      </div>
+
+      <div class="sensory-card">
+        <div class="sensory-card-icon">🌀</div>
+        <h3>Sensibilidade ao Movimento</h3>
+        <p>Ambientes muito movimentados, pessoas se deslocando</p>
+        <div class="slider-row">
+          <span>Baixa</span>
+          <input type="range" min="1" max="5" id="s-movement" class="sens-slider" value="3"
+            oninput="updateSensLabel(this,'s-movement-val')" />
+          <span>Alta</span>
+        </div>
+        <div class="slider-val" id="s-movement-val">3 — Moderada</div>
+      </div>
+    </div>
+
+    <div class="sensory-extras">
+      <label>Observações sobre comunicação</label>
+      <textarea id="s-comm" rows="3" placeholder="Ex: Uso comunicação alternativa, prefiro textos escritos…"></textarea>
+
+      <label>Outras observações importantes</label>
+      <textarea id="s-notes" rows="3" placeholder="Ex: Preciso de aviso prévio de qualquer mudança de rotina…"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg">Salvar perfil sensorial</button>
+  </form>
+</div>
+</template>
+
+<!-- MINHA CONTA -->
+<template id="tpl-account">
+<div class="page-account">
+  <h1 class="page-title">Minha conta</h1>
+  <div class="account-tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-info',this)">Dados</button>
+    <button class="tab-btn" onclick="switchTab('tab-appointments',this)">Agendamentos</button>
+    <button class="tab-btn" id="tab-btn-profile" style="display:none" onclick="switchTab('tab-my-profile',this)">Meu Perfil</button>
+  </div>
+
+  <div id="tab-info" class="tab-panel">
+    <form id="account-form" onsubmit="saveAccount(event)" class="account-form">
+      <label>Nome</label>
+      <input type="text" id="acc-name" />
+      <label>Cidade</label>
+      <input type="text" id="acc-city" />
+      <label>Estado (UF)</label>
+      <input type="text" id="acc-state" maxlength="2" />
+      <label>Bio</label>
+      <textarea id="acc-bio" rows="3"></textarea>
+      <label>Telefone</label>
+      <input type="text" id="acc-phone" />
+      <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+    <hr />
+    <button class="btn btn-outline" onclick="navigate('sensory')">✏️ Editar perfil sensorial</button>
+  </div>
+
+  <div id="tab-appointments" class="tab-panel hidden">
+    <div id="appointments-list"></div>
+  </div>
+
+  <div id="tab-my-profile" class="tab-panel hidden">
+    <div id="my-profile-section"></div>
+  </div>
+</div>
+</template>
+
+<!-- SOBRE -->
+<template id="tpl-about">
+<div class="page-about">
+  <section class="about-hero">
+    <h1>Sobre o ConnecTEA</h1>
+    <p>
+      O ConnecTEA nasceu da necessidade real de famílias e pessoas com TEA
+      de encontrar espaços onde se sintam <strong>seguros, respeitados e acolhidos</strong>.
+    </p>
+  </section>
+
+  <section class="about-section">
+    <h2>Nossa missão</h2>
+    <p>
+      Conectar pessoas autistas e seus familiares a profissionais e estabelecimentos
+      verdadeiramente preparados, utilizando a experiência da própria comunidade TEA
+      como principal fonte de informação confiável.
+    </p>
+  </section>
+
+  <section class="about-section">
+    <h2>O Selo TEA ConnecTEA</h2>
+    <div class="about-seal">
+      <div class="seal-icon">✅</div>
+      <div>
+        <p>
+          Profissionais e estabelecimentos com formação comprovada em TEA
+          recebem o <strong>Selo TEA ConnecTEA</strong> após validação documental
+          pela nossa equipe. O selo é um diferencial que ajuda a comunidade
+          a identificar locais com preparo real.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section">
+    <h2>Autenticidade das avaliações</h2>
+    <p>
+      Cada avaliação registrada recebe uma impressão digital criptográfica única (SHA-256),
+      garantindo que o conteúdo não possa ser adulterado retroativamente.
+      Avaliações de pessoas com TEA e seus familiares têm destaque especial nos resultados,
+      pois são a fonte mais valiosa de experiência real com cada local.
+    </p>
+  </section>
+
+  <section class="about-section">
+    <h2>Compatibilidade sensorial</h2>
+    <p>
+      Ao preencher seu perfil sensorial, o sistema cruza suas sensibilidades com as
+      características de cada estabelecimento — ruído, iluminação, movimentação —
+      e exibe um índice de compatibilidade personalizado para cada resultado.
+    </p>
+  </section>
+</div>
+</template>
+
+<!-- NOTIFICAÇÕES -->
+<template id="tpl-notifications">
+<div class="page-notifications">
+  <div class="notifications-header">
+    <h1>Notificações</h1>
+    <button class="btn btn-sm btn-ghost" onclick="markAllRead()">Marcar todas como lidas</button>
+  </div>
+  <div id="notif-list"></div>
+</div>
+</template>
+
+<!-- ADMIN -->
+<template id="tpl-admin">
+<div class="page-admin">
+  <h1 class="page-title">Painel Admin</h1>
+  <div class="admin-stats" id="admin-stats-grid"></div>
+  <h2>Avaliações pendentes de moderação</h2>
+  <div id="admin-reviews-list"></div>
+  <h2 style="margin-top:2rem">Denúncias abertas</h2>
+  <div id="admin-reports-list"></div>
+</div>
+</template>
+
+<script src="js/app.js"></script>
+</body>
+</html>
